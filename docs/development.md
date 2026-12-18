@@ -4,13 +4,13 @@
 
 | 項目 | バージョン |
 |------|-----------|
-| Node.js | 22（CI と揃えることを推奨） |
+| Node.js | 24.24.0（[mise.toml](../mise.toml) と CI で固定） |
 | パッケージマネージャ | npm |
 
 ## セットアップ
 
 ```bash
-npm install
+npm ci
 ```
 
 ## npm スクリプト
@@ -119,7 +119,7 @@ SMOKE_BASE_URL=http://localhost:3000 npm run test:e2e
 ### フロー
 
 1. **Checkout** — リポジトリを取得
-2. **Setup Node.js 22** — `npm ci` で依存関係をインストール
+2. **Setup Node.js 24.24.0** — `npm ci` で依存関係をインストール
 3. **Build** — `NEXT_PUBLIC_BASE_PATH=/<リポジトリ名>` を設定して `npm run build`
 4. **Upload artifact** — `out/` を GitHub Pages アーティファクトとしてアップロード
 5. **Deploy** — `deploy-pages` アクションで公開
