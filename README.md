@@ -41,8 +41,10 @@
 
 ## 開発
 
+Node.js 24.24.0 と npm を使用します。
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
