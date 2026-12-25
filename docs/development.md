@@ -5,30 +5,31 @@
 | 項目 | バージョン |
 |------|-----------|
 | Node.js | 24.24.0（[mise.toml](../mise.toml) と CI で固定） |
-| パッケージマネージャ | npm |
+| パッケージマネージャ | pnpm 12.30.0（[`package.json`](../package.json) の `packageManager` で固定） |
 
 ## セットアップ
 
 ```bash
-npm ci
+corepack enable pnpm  # pnpm が未導入の場合
+pnpm install --frozen-lockfile
 ```
 
-## npm スクリプト
+## pnpm スクリプト
 
 [`package.json`](../package.json) で定義されているコマンド:
 
 | コマンド | 説明 |
 |---------|------|
-| `npm run dev` | 開発サーバーを起動（`http://localhost:3000`） |
-| `npm run build` | 本番ビルド。`out/` に静的ファイルを生成 |
-| `npm run start` | `next start`（静的エクスポート構成では通常未使用） |
-| `npm run lint` | `next lint` でコードを検査 |
-| `npm run test:e2e` | Playwright スモークテストを実行 |
+| `pnpm run dev` | 開発サーバーを起動（`http://localhost:3000`） |
+| `pnpm run build` | 本番ビルド。`out/` に静的ファイルを生成 |
+| `pnpm run start` | `next start`（静的エクスポート構成では通常未使用） |
+| `pnpm run lint` | Next.js 16 で `next lint` が廃止されたため実行不可 |
+| `pnpm run test:e2e` | Playwright スモークテストを実行 |
 
 ### 開発サーバー
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 ブラウザで `http://localhost:3000` を開きます。ホットリロードが有効です。
@@ -36,7 +37,7 @@ npm run dev
 ### 本番ビルド
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 `out/` ディレクトリに静的 HTML/JS/CSS が生成されます。ローカルで確認する場合:
@@ -45,8 +46,8 @@ npm run build
 # Python 3
 python -m http.server 8080 -d out
 
-# または npx
-npx serve out
+# または pnpm dlx
+pnpm dlx serve out
 ```
 
 ## E2E スモークテスト
@@ -58,7 +59,7 @@ npx serve out
 1. 本番ビルドを実行する
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 2. `out/` を静的配信する（別ターミナル）
@@ -70,7 +71,7 @@ python -m http.server 8080 -d out
 3. テストを実行する
 
 ```bash
-npm run test:e2e
+pnpm run test:e2e
 ```
 
 ### テスト内容
@@ -100,7 +101,7 @@ npm run test:e2e
 別ポートで配信している場合:
 
 ```bash
-SMOKE_BASE_URL=http://localhost:3000 npm run test:e2e
+SMOKE_BASE_URL=http://localhost:3000 pnpm run test:e2e
 ```
 
 ## 環境変数
@@ -119,8 +120,8 @@ SMOKE_BASE_URL=http://localhost:3000 npm run test:e2e
 ### フロー
 
 1. **Checkout** — リポジトリを取得
-2. **Setup Node.js 24.24.0** — `npm ci` で依存関係をインストール
-3. **Build** — `NEXT_PUBLIC_BASE_PATH=/<リポジトリ名>` を設定して `npm run build`
+2. **Setup Node.js 24.24.0 / pnpm** — pnpm ストアをキャッシュし、`pnpm install --frozen-lockfile` で依存関係をインストール
+3. **Build** — `NEXT_PUBLIC_BASE_PATH=/<リポジトリ名>` を設定して `pnpm run build`
 4. **Upload artifact** — `out/` を GitHub Pages アーティファクトとしてアップロード
 5. **Deploy** — `deploy-pages` アクションで公開
 
@@ -137,10 +138,10 @@ SMOKE_BASE_URL=http://localhost:3000 npm run test:e2e
 | 項目 | 状態 |
 |------|------|
 | ビルド & デプロイ | CI で実行 |
-| lint | CI 未実行（手動で `npm run lint`） |
+| lint | CI 未実行 |
 | E2E テスト | CI 未実行（手動で上記手順が必要） |
 
-PR 前にはローカルで `npm run build` と `npm run lint` の実行を推奨します。`Whiteboard.tsx` を変更した場合は E2E テストも実行してください。
+PR 前にはローカルで `pnpm run build` の実行を推奨します。`Whiteboard.tsx` を変更した場合は E2E テストも実行してください。
 
 ## TypeScript 設定
 

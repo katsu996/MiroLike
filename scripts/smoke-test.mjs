@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 
-// 前提: `npm run build` 後に `python3 -m http.server 8080 -d out` などで
+// 前提: `pnpm run build` 後に `python3 -m http.server 8080 -d out` などで
 // out/ ディレクトリを配信した状態で `node scripts/smoke-test.mjs` を実行する。
 const BASE = process.env.SMOKE_BASE_URL || "http://localhost:8080";
 const shots = new URL("../shots", import.meta.url).pathname;
