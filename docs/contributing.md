@@ -6,8 +6,8 @@
 2. 機能ブランチを作成する（例: `feature/add-image-item`）
 3. 変更を加える
 4. 以下をローカルで確認する
-   - `npm run build` — ビルドが通ること
-   - `npm run lint` — lint エラーがないこと
+   - `pnpm run build` — ビルドが通ること
+   - `pnpm run lint` — 現在は Next.js 16 で `next lint` が廃止されたため実行不可
    - `Whiteboard.tsx` を変更した場合: E2E スモークテスト（[development.md](./development.md) 参照）
 5. プルリクエストを作成する
 

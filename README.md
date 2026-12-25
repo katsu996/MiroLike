@@ -41,11 +41,12 @@
 
 ## 開発
 
-Node.js 24.24.0 と npm を使用します。
+Node.js 24.24.0 と pnpm 12.30.0（`package.json` の `packageManager` で固定）を使用します。
 
 ```bash
-npm ci
-npm run dev
+corepack enable pnpm  # pnpm が未導入の場合
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 <http://localhost:3000> を開きます。
@@ -53,7 +54,7 @@ npm run dev
 ## ビルド
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 `out/` ディレクトリに静的ファイルが生成されます。
