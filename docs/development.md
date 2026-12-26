@@ -23,7 +23,7 @@ pnpm install --frozen-lockfile
 | `pnpm run dev` | 開発サーバーを起動（`http://localhost:3000`） |
 | `pnpm run build` | 本番ビルド。`out/` に静的ファイルを生成 |
 | `pnpm run start` | `next start`（静的エクスポート構成では通常未使用） |
-| `pnpm run lint` | Next.js 16 で `next lint` が廃止されたため実行不可 |
+| `pnpm run lint` | ESLint で Next.js Core Web Vitals と TypeScript のルールを確認 |
 | `pnpm run test:e2e` | Playwright スモークテストを実行 |
 
 ### 開発サーバー
