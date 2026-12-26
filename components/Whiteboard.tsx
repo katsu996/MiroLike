@@ -3,15 +3,16 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useLayoutEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
 } from "react";
 import type {
   Arrowhead,
   BoardItem,
-  BoardMeta,
   Bounds,
   Camera,
   ConnectorEnd,
@@ -237,18 +238,35 @@ function EditOverlay({
 
 /* ---------- main component ---------- */
 
-export default function Whiteboard({ boardId }: { boardId: string }) {
-  const [meta, setMeta] = useState<BoardMeta | null>(null);
-  const [items, setItems] = useState<BoardItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [notFound, setNotFound] = useState(false);
-  const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, z: 1 });
+function useAutosave(save: (() => void) | null) {
+  useLayoutEffect(() => {
+    if (!save) return;
+    const timer = setTimeout(save, 400);
+    window.addEventListener("pagehide", save);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [save]);
+}
+
+export default function Whiteboard({ boardId, ref }: {
+  boardId: string;
+  ref: React.Ref<() => void>;
+}) {
+  const [savedBoard, setSavedBoard] = useState(() => {
+    const data = loadBoard(boardId);
+    return data?.id === boardId ? data : null;
+  });
+  const [name, setName] = useState(savedBoard?.name ?? "");
+  const [items, setItems] = useState<BoardItem[]>(savedBoard?.items ?? []);
+  const [camera, setCamera] = useState<Camera>(() => loadCamera(boardId) ?? { x: 0, y: 0, z: 1 });
+  const [savedCamera, setSavedCamera] = useState(camera);
   const [tool, setTool] = useState<Tool>("select");
   const [selection, setSelection] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
   const [panning, setPanning] = useState(false);
-  const [saved, setSaved] = useState(true);
   const [defaults, setDefaults] = useState<StyleDefaults>({
     stickyFill: DEFAULTS.stickyFill,
     shapeKind: DEFAULTS.shapeKind,
@@ -256,7 +274,7 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
     penWidth: DEFAULTS.penWidth,
     connectorArrow: DEFAULTS.connectorArrow,
   });
-  const [, forceRender] = useReducer((c: number) => c + 1, 0);
+  const [history, setHistory] = useState({ canUndo: false, canRedo: false });
 
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -272,9 +290,11 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
   const lastTapRef = useRef<{ id: string; time: number } | null>(null);
   const lastNudgeRef = useRef(0);
 
-  itemsRef.current = items;
-  cameraRef.current = camera;
-  selectionRef.current = selection;
+  useLayoutEffect(() => {
+    itemsRef.current = items;
+    cameraRef.current = camera;
+    selectionRef.current = selection;
+  }, [items, camera, selection]);
 
   const byId = useMemo(() => {
     const m = new Map<string, BoardItem>();
@@ -282,55 +302,45 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
     return m;
   }, [items]);
 
-  /* ---------- load / save ---------- */
+  /* ---------- autosave ---------- */
 
-  useEffect(() => {
-    const board = loadBoard(boardId);
-    if (!board) {
-      setNotFound(true);
-      return;
-    }
-    setMeta({
-      id: board.id,
-      name: board.name,
-      createdAt: board.createdAt,
-      updatedAt: board.updatedAt,
-    });
-    setItems(board.items);
-    const cam = loadCamera(boardId);
-    if (cam) setCamera(cam);
-    setLoaded(true);
-  }, [boardId]);
-
-  useEffect(() => {
-    if (!loaded || !meta) return;
-    setSaved(false);
-    const t = setTimeout(() => {
-      saveBoard({ ...meta, items, updatedAt: Date.now() });
-      setSaved(true);
-    }, 400);
-    return () => clearTimeout(t);
-  }, [items, meta, loaded]);
-
-  useEffect(() => {
-    if (!loaded) return;
-    const t = setTimeout(() => saveCamera(boardId, camera), 400);
-    return () => clearTimeout(t);
-  }, [camera, boardId, loaded]);
+  const saved = !savedBoard || (savedBoard.name === name && savedBoard.items === items);
+  const cameraSaved = !savedBoard || camera === savedCamera;
+  const persistBoard = useCallback(() => {
+    if (!savedBoard || saved) return;
+    const board = { ...savedBoard, name, items, updatedAt: Date.now() };
+    saveBoard(board);
+    setSavedBoard(board);
+  }, [savedBoard, saved, name, items]);
+  const persistCamera = useCallback(() => {
+    if (cameraSaved) return;
+    saveCamera(boardId, camera);
+    setSavedCamera(camera);
+  }, [boardId, camera, cameraSaved]);
+  useAutosave(saved ? null : persistBoard);
+  useAutosave(cameraSaved ? null : persistCamera);
+  useImperativeHandle(ref, () => () => {
+    persistBoard();
+    persistCamera();
+  }, [persistBoard, persistCamera]);
 
   /* ---------- history ---------- */
+
+  const syncHistory = useCallback(() => {
+    setHistory({ canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0 });
+  }, []);
 
   const pushHistory = useCallback(() => {
     undoStack.current.push(structuredClone(itemsRef.current));
     if (undoStack.current.length > 100) undoStack.current.shift();
     redoStack.current = [];
-    forceRender();
-  }, []);
+    syncHistory();
+  }, [syncHistory]);
 
   const popHistoryNoop = useCallback(() => {
     undoStack.current.pop();
-    forceRender();
-  }, []);
+    syncHistory();
+  }, [syncHistory]);
 
   const applySnapshot = useCallback((snapshot: BoardItem[]) => {
     setItems(snapshot);
@@ -343,16 +353,16 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
     if (!prev) return;
     redoStack.current.push(structuredClone(itemsRef.current));
     applySnapshot(prev);
-    forceRender();
-  }, [applySnapshot]);
+    syncHistory();
+  }, [applySnapshot, syncHistory]);
 
   const redo = useCallback(() => {
     const next = redoStack.current.pop();
     if (!next) return;
     undoStack.current.push(structuredClone(itemsRef.current));
     applySnapshot(next);
-    forceRender();
-  }, [applySnapshot]);
+    syncHistory();
+  }, [applySnapshot, syncHistory]);
 
   /* ---------- coordinates ---------- */
 
@@ -1017,8 +1027,7 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
 
   /* ---------- keyboard ---------- */
 
-  const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
-  keyHandlerRef.current = (e: KeyboardEvent) => {
+  const down = useEffectEvent((e: KeyboardEvent) => {
     if (isEditableTarget(e.target)) return;
     const mod = e.ctrlKey || e.metaKey;
 
@@ -1106,10 +1115,9 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
       };
       if (toolKeys[k]) setTool(toolKeys[k]);
     }
-  };
+  });
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => keyHandlerRef.current(e);
     const up = (e: KeyboardEvent) => {
       if (e.code === "Space") spaceDownRef.current = false;
     };
@@ -1156,7 +1164,7 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
     return it && "fontSize" in it ? Math.round(it.fontSize) : null;
   })();
 
-  if (notFound) {
+  if (!savedBoard) {
     return (
       <div className="board-missing">
         <IconBoard width={48} height={48} />
@@ -1167,8 +1175,6 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
       </div>
     );
   }
-
-  if (!loaded || !meta) return null;
 
   const marqueeRect = marquee ? normalizeRect(marquee.a, marquee.b) : null;
 
@@ -1350,17 +1356,17 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
         </button>
         <input
           className="board-name-input"
-          value={meta.name}
-          onChange={(e) => setMeta({ ...meta, name: e.target.value })}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           onBlur={() => {
-            if (!meta.name.trim()) setMeta({ ...meta, name: "無題のボード" });
+            if (!name.trim()) setName("無題のボード");
           }}
           aria-label="ボード名"
         />
         <button
           className="icon-btn"
           title="元に戻す (Ctrl+Z)"
-          disabled={undoStack.current.length === 0}
+          disabled={!history.canUndo}
           onClick={undo}
         >
           <IconUndo />
@@ -1368,7 +1374,7 @@ export default function Whiteboard({ boardId }: { boardId: string }) {
         <button
           className="icon-btn"
           title="やり直す (Ctrl+Y)"
-          disabled={redoStack.current.length === 0}
+          disabled={!history.canRedo}
           onClick={redo}
         >
           <IconRedo />
