@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -100,11 +101,13 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: shots + "/06-fit.png" });
 
 // 11. Check items persisted in LocalStorage
-const stored = await page.evaluate(() => {
-  const keys = Object.keys(localStorage);
-  const boardKey = keys.find((k) => k.startsWith("whiteboard.board.v1."));
-  return boardKey ? JSON.parse(localStorage.getItem(boardKey)) : null;
-});
+const boardId = () => new URL(page.url()).hash.slice("#/b/".length);
+const readBoard = (id) =>
+  page.evaluate((id) => JSON.parse(localStorage.getItem(`whiteboard.board.v1.${id}`)), id);
+const first = boardId();
+await page.locator(".save-state").filter({ hasText: "保存済み" }).waitFor();
+const stored = await readBoard(first);
+const zoom = await page.locator(".zoom-value").innerText();
 if (!stored) throw new Error("board not persisted to localStorage");
 console.log("persisted items:", stored.items.map((i) => i.type).join(", "));
 const types = stored.items.map((i) => i.type);
@@ -120,14 +123,66 @@ await page.waitForTimeout(800);
 await page.screenshot({ path: shots + "/07-after-reload.png" });
 const count = await page.locator("[data-item-id]").count();
 console.log("items rendered after reload:", count);
-if (count < 5) throw new Error("items lost after reload");
+assert.equal(count, stored.items.length);
+assert.deepEqual(await readBoard(first), stored, "opening a board must not rewrite it");
+assert.equal(await page.locator(".zoom-value").innerText(), zoom);
+
+// The selection and history must follow the currently loaded items.
+const undo = page.getByTitle("元に戻す (Ctrl+Z)");
+const redo = page.getByTitle("やり直す (Ctrl+Y)");
+assert.ok(await undo.isDisabled() && await redo.isDisabled());
+await page.keyboard.press("Control+a");
+await page.keyboard.press("Delete");
+await page.locator("[data-item-id]").first().waitFor({ state: "detached" });
+assert.ok(await undo.isEnabled() && await redo.isDisabled());
+await page.keyboard.press("Control+z");
+await page.locator("[data-item-id]").nth(count - 1).waitFor();
+assert.ok(await undo.isDisabled() && await redo.isEnabled());
+await redo.click();
+await page.locator("[data-item-id]").first().waitFor({ state: "detached" });
+await undo.click();
+await page.locator("[data-item-id]").nth(count - 1).waitFor();
 
 // 13. Rename board and go back to dashboard
 await page.getByLabel("ボード名").fill("企画ブレスト");
-await page.waitForTimeout(700);
+await page.locator(".save-state").filter({ hasText: "保存済み" }).waitFor();
+const renamed = await readBoard(first);
+assert.equal(renamed.name, "企画ブレスト");
+assert.deepEqual(renamed.items, stored.items);
 await page.getByTitle("ボード一覧へ戻る").click();
-await page.waitForTimeout(800);
+await page.locator(".board-card-name").filter({ hasText: "企画ブレスト" }).waitFor();
 await page.screenshot({ path: shots + "/08-dashboard-with-board.png" });
+
+// Switch directly between boards before the debounce expires.
+await page.getByRole("button", { name: "新しいボード" }).click();
+await canvas.waitFor();
+const second = boardId();
+assert.notEqual(second, first);
+const switchTo = (id) => page.evaluate((id) => { location.hash = `/b/${id}`; }, id);
+await page.getByTitle("拡大").click();
+const secondZoom = await page.locator(".zoom-value").innerText();
+await page.getByLabel("ボード名").fill("別のボード");
+await switchTo(first);
+await page.locator("[data-item-id]").nth(count - 1).waitFor();
+assert.equal(await page.getByLabel("ボード名").inputValue(), renamed.name);
+assert.equal(await page.locator(".zoom-value").innerText(), zoom);
+assert.ok(await undo.isDisabled() && await redo.isDisabled());
+await page.keyboard.press("Control+a");
+await page.keyboard.press("Control+d");
+await page.locator("[data-item-id]").nth(count * 2 - 1).waitFor();
+await switchTo(second);
+await page.waitForFunction(() => document.querySelector(".board-name-input")?.value === "別のボード");
+assert.ok(await undo.isDisabled() && await redo.isDisabled());
+assert.equal((await readBoard(first)).items.length, count * 2);
+assert.equal((await readBoard(first)).name, renamed.name);
+assert.deepEqual((await readBoard(second)).items, []);
+assert.equal(await page.locator(".zoom-value").innerText(), secondZoom);
+await switchTo("missing");
+await page.locator(".board-missing").waitFor();
+await page.getByRole("button", { name: "ボード一覧へ戻る" }).click();
+await page.locator(".boards-grid").waitFor();
+assert.equal(await readBoard("missing"), null);
+assert.equal(await page.locator(".board-card").count(), 2);
 
 // 14. Mobile viewport test (touch)
 const mobile = await browser.newPage({

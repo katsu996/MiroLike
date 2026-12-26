@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { BoardData, BoardItem, BoardMeta } from "@/lib/types";
 import {
   createBoard,
@@ -134,24 +134,19 @@ function BoardPreview({ items }: { items: BoardItem[] }) {
   );
 }
 
+function readDashboard() {
+  const boards = listBoards();
+  const docs = new Map<string, BoardData>();
+  for (const m of boards) {
+    const doc = loadBoard(m.id);
+    if (doc) docs.set(m.id, doc);
+  }
+  return { boards, docs };
+}
+
 export default function Dashboard() {
-  const [boards, setBoards] = useState<BoardMeta[] | null>(null);
-  const [docs, setDocs] = useState<Map<string, BoardData>>(new Map());
-
-  const refresh = () => {
-    const metas = listBoards();
-    setBoards(metas);
-    const map = new Map<string, BoardData>();
-    for (const m of metas) {
-      const doc = loadBoard(m.id);
-      if (doc) map.set(m.id, doc);
-    }
-    setDocs(map);
-  };
-
-  useEffect(() => {
-    refresh();
-  }, []);
+  const [{ boards, docs }, setDashboard] = useState(readDashboard);
+  const refresh = () => setDashboard(readDashboard());
 
   const handleCreate = () => {
     const board = createBoard("無題のボード");
@@ -172,8 +167,6 @@ export default function Dashboard() {
       refresh();
     }
   };
-
-  if (!boards) return null;
 
   return (
     <div className="dash">
