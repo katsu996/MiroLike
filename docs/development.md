@@ -4,7 +4,7 @@
 
 | 項目 | バージョン |
 |------|-----------|
-| Node.js | 24.24.0（[mise.toml](../mise.toml) と CI で固定） |
+| Node.js | 26.15.1（[mise.toml](../mise.toml) と CI で固定） |
 | パッケージマネージャ | pnpm 12.30.0（[`package.json`](../package.json) の `packageManager` で固定） |
 
 ## セットアップ
@@ -120,7 +120,7 @@ SMOKE_BASE_URL=http://localhost:3000 pnpm run test:e2e
 ### フロー
 
 1. **Checkout** — リポジトリを取得
-2. **Setup Node.js 24.24.0 / pnpm** — pnpm ストアをキャッシュし、`pnpm install --frozen-lockfile` で依存関係をインストール
+2. **Setup Node.js 26.15.1 / pnpm** — pnpm ストアをキャッシュし、`pnpm install --frozen-lockfile` で依存関係をインストール
 3. **Build** — `NEXT_PUBLIC_BASE_PATH=/<リポジトリ名>` を設定して `pnpm run build`
 4. **Upload artifact** — `out/` を GitHub Pages アーティファクトとしてアップロード
 5. **Deploy** — `deploy-pages` アクションで公開

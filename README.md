@@ -41,7 +41,7 @@
 
 ## 開発
 
-Node.js 24.24.0 と pnpm 12.30.0（`package.json` の `packageManager` で固定）を使用します。
+Node.js 26.15.1 と pnpm 12.30.0（`package.json` の `packageManager` で固定）を使用します。
 
 ```bash
 corepack enable pnpm  # pnpm が未導入の場合
