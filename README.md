@@ -58,7 +58,7 @@ pnpm run dev
 - `pnpm run type-check`: TypeScript
 - `pnpm run check`: 上記の静的検査
 
-Next Core Web Vitals と TypeScript のルールは Oxlint の組み込みルールで検査し、外部 ESLint プラグインは使用しません。React の非推奨 API は型認識ルールで検査します。Next.js の相対 URL へのナビゲーション警告はネイティブの `no-restricted-properties` で代替しています（`.assign` と `.href` のプロパティアクセス全般を警告し、`Object.assign` と既存のハッシュルーティングは対象外）。元の Next.js ルールより広く警告するため、外部 URL やナビゲーション以外のアクセスは個別に確認してください。
+Oxlint の標準ルール検査と組み込み Next.js・React・TypeScript・import・アクセシビリティプラグインを使用します。リポジトリ固有のルールや外部 ESLint プラグインは使用しません。Oxfmt は標準のフォーマット設定を使用します。
 
 ## ビルド
 
