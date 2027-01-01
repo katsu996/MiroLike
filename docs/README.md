@@ -4,11 +4,11 @@
 
 ## ドキュメント一覧
 
-| ドキュメント | 内容 |
-|-------------|------|
-| [architecture.md](./architecture.md) | アーキテクチャ、ルーティング、状態管理、描画・入力の仕組み |
-| [data-model.md](./data-model.md) | 型定義、LocalStorage スキーマ、ユーティリティ関数 |
-| [development.md](./development.md) | 環境構築、ビルド、E2E テスト、デプロイ、環境変数 |
+| ドキュメント                         | 内容                                                           |
+| ------------------------------------ | -------------------------------------------------------------- |
+| [architecture.md](./architecture.md) | アーキテクチャ、ルーティング、状態管理、描画・入力の仕組み     |
+| [data-model.md](./data-model.md)     | 型定義、LocalStorage スキーマ、ユーティリティ関数              |
+| [development.md](./development.md)   | 環境構築、ビルド、E2E テスト、デプロイ、環境変数               |
 | [contributing.md](./contributing.md) | コントリビューション手順、コーディング規約、拡張チェックリスト |
 
 ### 推奨する読む順序
@@ -50,15 +50,15 @@ miro/
 
 ## 主要エントリポイント
 
-| ファイル | 役割 |
-|---------|------|
-| `app/page.tsx` | `dynamic(..., { ssr: false })` で `App` をクライアント専用に読み込む |
-| `components/App.tsx` | ハッシュ `#/b/<id>` を解析し、Dashboard / Whiteboard を切り替える |
-| `components/Dashboard.tsx` | ボード一覧の表示、作成・名前変更・削除、サムネイルプレビュー |
-| `components/Whiteboard.tsx` | ツール選択、キャンバス操作、Undo/Redo、自動保存など編集の中核 |
-| `components/ItemView.tsx` | 各 `BoardItem` タイプの SVG 描画（`memo` で最適化） |
-| `lib/storage.ts` | LocalStorage へのボード・インデックス・カメラ位置の読み書き |
-| `lib/types.ts` | `BoardItem`、`Camera`、`Tool` などのドメインモデル |
-| `lib/utils.ts` | バウンディングボックス計算、移動・スケール、コネクタ解決など |
+| ファイル                    | 役割                                                                 |
+| --------------------------- | -------------------------------------------------------------------- |
+| `app/page.tsx`              | `dynamic(..., { ssr: false })` で `App` をクライアント専用に読み込む |
+| `components/App.tsx`        | ハッシュ `#/b/<id>` を解析し、Dashboard / Whiteboard を切り替える    |
+| `components/Dashboard.tsx`  | ボード一覧の表示、作成・名前変更・削除、サムネイルプレビュー         |
+| `components/Whiteboard.tsx` | ツール選択、キャンバス操作、Undo/Redo、自動保存など編集の中核        |
+| `components/ItemView.tsx`   | 各 `BoardItem` タイプの SVG 描画（`memo` で最適化）                  |
+| `lib/storage.ts`            | LocalStorage へのボード・インデックス・カメラ位置の読み書き          |
+| `lib/types.ts`              | `BoardItem`、`Camera`、`Tool` などのドメインモデル                   |
+| `lib/utils.ts`              | バウンディングボックス計算、移動・スケール、コネクタ解決など         |
 
 エンドユーザー向けの機能説明・キーボードショートカットは [README.md](../README.md) を参照してください。

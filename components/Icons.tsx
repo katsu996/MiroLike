@@ -122,7 +122,16 @@ export const IconBack = (p: P) => (
 
 export const IconFront = (p: P) => (
   <Base {...p}>
-    <rect x={9} y={3.5} width={11.5} height={11.5} rx={1.5} fill="currentColor" stroke="none" opacity={0.85} />
+    <rect
+      x={9}
+      y={3.5}
+      width={11.5}
+      height={11.5}
+      rx={1.5}
+      fill="currentColor"
+      stroke="none"
+      opacity={0.85}
+    />
     <rect x={3.5} y={9} width={11.5} height={11.5} rx={1.5} />
   </Base>
 );
@@ -130,7 +139,16 @@ export const IconFront = (p: P) => (
 export const IconBackZ = (p: P) => (
   <Base {...p}>
     <rect x={9} y={3.5} width={11.5} height={11.5} rx={1.5} />
-    <rect x={3.5} y={9} width={11.5} height={11.5} rx={1.5} fill="currentColor" stroke="none" opacity={0.85} />
+    <rect
+      x={3.5}
+      y={9}
+      width={11.5}
+      height={11.5}
+      rx={1.5}
+      fill="currentColor"
+      stroke="none"
+      opacity={0.85}
+    />
   </Base>
 );
 
@@ -148,16 +166,11 @@ export const IconBoard = (p: P) => (
   </Base>
 );
 
-export function IconArrowStyle({
-  kind,
-  ...p
-}: P & { kind: "none" | "end" | "both" }) {
+export function IconArrowStyle({ kind, ...p }: P & { kind: "none" | "end" | "both" }) {
   return (
     <Base {...p}>
       <path d="M5 17L19 7" />
-      {(kind === "end" || kind === "both") && (
-        <path d="M14.5 6.5H19.5V11.5" />
-      )}
+      {(kind === "end" || kind === "both") && <path d="M14.5 6.5H19.5V11.5" />}
       {kind === "both" && <path d="M9.5 17.5H4.5V12.5" />}
     </Base>
   );

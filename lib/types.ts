@@ -16,13 +16,7 @@ export interface Camera {
   z: number;
 }
 
-export type ShapeKind =
-  | "rect"
-  | "round"
-  | "ellipse"
-  | "diamond"
-  | "triangle"
-  | "parallelogram";
+export type ShapeKind = "rect" | "round" | "ellipse" | "diamond" | "triangle" | "parallelogram";
 
 export type Arrowhead = "none" | "end" | "both";
 
@@ -97,12 +91,7 @@ export interface ConnectorItem {
   arrow: Arrowhead;
 }
 
-export type BoardItem =
-  | StickyItem
-  | ShapeItem
-  | TextItem
-  | PenItem
-  | ConnectorItem;
+export type BoardItem = StickyItem | ShapeItem | TextItem | PenItem | ConnectorItem;
 
 export interface BoardMeta {
   id: string;
@@ -115,11 +104,4 @@ export interface BoardData extends BoardMeta {
   items: BoardItem[];
 }
 
-export type Tool =
-  | "select"
-  | "hand"
-  | "sticky"
-  | "shape"
-  | "text"
-  | "pen"
-  | "connector";
+export type Tool = "select" | "hand" | "sticky" | "shape" | "text" | "pen" | "connector";

@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 import type { BoardData, BoardItem, BoardMeta } from "@/lib/types";
-import {
-  createBoard,
-  deleteBoard,
-  listBoards,
-  loadBoard,
-  renameBoard,
-} from "@/lib/storage";
+import { createBoard, deleteBoard, listBoards, loadBoard, renameBoard } from "@/lib/storage";
 import { getEndPoint, getItemsBounds, penPath } from "@/lib/utils";
 import { IconBoard, IconEdit, IconPlus, IconTrash } from "./Icons";
 

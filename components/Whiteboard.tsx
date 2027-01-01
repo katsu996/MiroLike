@@ -114,16 +114,11 @@ interface StyleDefaults {
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof Element &&
-    !!target.closest("input, textarea, [contenteditable]")
-  );
+  return target instanceof Element && !!target.closest("input, textarea, [contenteditable]");
 }
 
 function getItemText(it: BoardItem): string {
-  return it.type === "sticky" || it.type === "shape" || it.type === "text"
-    ? it.text
-    : "";
+  return it.type === "sticky" || it.type === "shape" || it.type === "text" ? it.text : "";
 }
 
 function nextFontSize(current: number, dir: 1 | -1): number {
@@ -137,12 +132,7 @@ function nextFontSize(current: number, dir: 1 | -1): number {
   return FONT_SIZES[0];
 }
 
-function computeResizedBounds(
-  ob: Bounds,
-  handle: Handle,
-  dx: number,
-  dy: number
-): Bounds {
+function computeResizedBounds(ob: Bounds, handle: Handle, dx: number, dy: number): Bounds {
   const MIN = 12;
   let x1 = ob.x;
   let y1 = ob.y;
@@ -178,7 +168,7 @@ function EditOverlay({
       const wanted = Math.max(el.scrollHeight + 8, item.fontSize * 1.4);
       if (Math.abs(wanted - item.height) > 1) onHeightChange(item.id, wanted);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [item.id, item.type, item.fontSize, item.height]);
 
   useEffect(() => {
@@ -187,7 +177,7 @@ function EditOverlay({
     el.focus();
     el.select();
     autosize();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   const commit = () => {
@@ -197,8 +187,7 @@ function EditOverlay({
   };
 
   const isPlainText = item.type === "text";
-  const color =
-    item.type === "text" ? item.color : "#1B1F24";
+  const color = item.type === "text" ? item.color : "#1B1F24";
 
   return (
     <foreignObject
@@ -250,7 +239,10 @@ function useAutosave(save: (() => void) | null) {
   }, [save]);
 }
 
-export default function Whiteboard({ boardId, ref }: {
+export default function Whiteboard({
+  boardId,
+  ref,
+}: {
   boardId: string;
   ref: React.Ref<() => void>;
 }) {
@@ -319,10 +311,14 @@ export default function Whiteboard({ boardId, ref }: {
   }, [boardId, camera, cameraSaved]);
   useAutosave(saved ? null : persistBoard);
   useAutosave(cameraSaved ? null : persistCamera);
-  useImperativeHandle(ref, () => () => {
-    persistBoard();
-    persistCamera();
-  }, [persistBoard, persistCamera]);
+  useImperativeHandle(
+    ref,
+    () => () => {
+      persistBoard();
+      persistCamera();
+    },
+    [persistBoard, persistCamera],
+  );
 
   /* ---------- history ---------- */
 
@@ -392,7 +388,7 @@ export default function Whiteboard({ boardId, ref }: {
       const center = { x: r.width / 2, y: r.height / 2 };
       zoomAt(center, absolute ? factorOrZ : cameraRef.current.z * factorOrZ);
     },
-    [zoomAt]
+    [zoomAt],
   );
 
   const fitView = useCallback(() => {
@@ -409,7 +405,7 @@ export default function Whiteboard({ boardId, ref }: {
     const z = clamp(
       Math.min((r.width - 120) / Math.max(b.width, 1), (r.height - 160) / Math.max(b.height, 1)),
       MIN_ZOOM,
-      1.5
+      1.5,
     );
     setCamera({
       x: r.width / 2 - (b.x + b.width / 2) * z,
@@ -428,7 +424,7 @@ export default function Whiteboard({ boardId, ref }: {
 
   const selectedItems = useMemo(
     () => items.filter((it) => selection.includes(it.id)),
-    [items, selection]
+    [items, selection],
   );
 
   const singleConnector =
@@ -438,31 +434,28 @@ export default function Whiteboard({ boardId, ref }: {
 
   /* ---------- item creation ---------- */
 
-  const snapEndpoint = useCallback(
-    (wp: Point, currentItems: BoardItem[]): ConnectorEnd => {
-      const pad = 8 / cameraRef.current.z;
-      for (let i = currentItems.length - 1; i >= 0; i--) {
-        const it = currentItems[i];
-        if (it.type !== "sticky" && it.type !== "shape" && it.type !== "text") continue;
-        const b = { x: it.x, y: it.y, width: it.width, height: it.height };
-        if (!pointInBounds(wp, b, pad)) continue;
-        let nx = clamp((wp.x - b.x) / Math.max(b.width, 1), 0, 1);
-        let ny = clamp((wp.y - b.y) / Math.max(b.height, 1), 0, 1);
-        const dl = nx;
-        const dr = 1 - nx;
-        const dt = ny;
-        const db = 1 - ny;
-        const m = Math.min(dl, dr, dt, db);
-        if (m === dl) nx = 0;
-        else if (m === dr) nx = 1;
-        else if (m === dt) ny = 0;
-        else ny = 1;
-        return { x: wp.x, y: wp.y, itemId: it.id, nx, ny };
-      }
-      return { x: wp.x, y: wp.y };
-    },
-    []
-  );
+  const snapEndpoint = useCallback((wp: Point, currentItems: BoardItem[]): ConnectorEnd => {
+    const pad = 8 / cameraRef.current.z;
+    for (let i = currentItems.length - 1; i >= 0; i--) {
+      const it = currentItems[i];
+      if (it.type !== "sticky" && it.type !== "shape" && it.type !== "text") continue;
+      const b = { x: it.x, y: it.y, width: it.width, height: it.height };
+      if (!pointInBounds(wp, b, pad)) continue;
+      let nx = clamp((wp.x - b.x) / Math.max(b.width, 1), 0, 1);
+      let ny = clamp((wp.y - b.y) / Math.max(b.height, 1), 0, 1);
+      const dl = nx;
+      const dr = 1 - nx;
+      const dt = ny;
+      const db = 1 - ny;
+      const m = Math.min(dl, dr, dt, db);
+      if (m === dl) nx = 0;
+      else if (m === dr) nx = 1;
+      else if (m === dt) ny = 0;
+      else ny = 1;
+      return { x: wp.x, y: wp.y, itemId: it.id, nx, ny };
+    }
+    return { x: wp.x, y: wp.y };
+  }, []);
 
   const startEditing = useCallback((id: string) => {
     const it = itemsRef.current.find((i) => i.id === id);
@@ -487,17 +480,15 @@ export default function Whiteboard({ boardId, ref }: {
         prev.map((i) =>
           i.id === id && (i.type === "sticky" || i.type === "shape" || i.type === "text")
             ? { ...i, text }
-            : i
-        )
+            : i,
+        ),
       );
     },
-    [pushHistory]
+    [pushHistory],
   );
 
   const editHeightChange = useCallback((id: string, height: number) => {
-    setItems((prev) =>
-      prev.map((i) => (i.id === id && i.type === "text" ? { ...i, height } : i))
-    );
+    setItems((prev) => prev.map((i) => (i.id === id && i.type === "text" ? { ...i, height } : i)));
   }, []);
 
   /* ---------- bulk operations ---------- */
@@ -526,9 +517,7 @@ export default function Whiteboard({ boardId, ref }: {
   const copySelection = useCallback(() => {
     const sel = selectionRef.current;
     if (sel.length === 0) return;
-    clipboardRef.current = structuredClone(
-      itemsRef.current.filter((it) => sel.includes(it.id))
-    );
+    clipboardRef.current = structuredClone(itemsRef.current.filter((it) => sel.includes(it.id)));
   }, []);
 
   const paste = useCallback(() => {
@@ -553,7 +542,7 @@ export default function Whiteboard({ boardId, ref }: {
         return toFront ? [...rest, ...selected] : [...selected, ...rest];
       });
     },
-    [pushHistory]
+    [pushHistory],
   );
 
   const applyStyle = useCallback(
@@ -563,7 +552,7 @@ export default function Whiteboard({ boardId, ref }: {
       pushHistory();
       setItems((prev) => prev.map((it) => (sel.has(it.id) ? patch(it) : it)));
     },
-    [pushHistory]
+    [pushHistory],
   );
 
   const nudgeSelection = useCallback(
@@ -573,11 +562,9 @@ export default function Whiteboard({ boardId, ref }: {
       if (now - lastNudgeRef.current > 600) pushHistory();
       lastNudgeRef.current = now;
       const sel = new Set(selectionRef.current);
-      setItems((prev) =>
-        prev.map((it) => (sel.has(it.id) ? translateItem(it, dx, dy) : it))
-      );
+      setItems((prev) => prev.map((it) => (sel.has(it.id) ? translateItem(it, dx, dy) : it)));
     },
-    [pushHistory]
+    [pushHistory],
   );
 
   /* ---------- gesture finalization ---------- */
@@ -612,7 +599,7 @@ export default function Whiteboard({ boardId, ref }: {
               };
             }
             return it;
-          })
+          }),
         );
         setSelection([drag.id]);
         setTool("select");
@@ -634,7 +621,7 @@ export default function Whiteboard({ boardId, ref }: {
               height: Math.max(Math.max(...ys) - minY, 1),
               points: it.points.map((p) => ({ x: p.x - minX, y: p.y - minY })),
             };
-          })
+          }),
         );
         break;
       }
@@ -691,8 +678,7 @@ export default function Whiteboard({ boardId, ref }: {
     if (pointersRef.current.size > 2 || pinchRef.current) return;
 
     const wp = toWorld(sp);
-    const isPanGesture =
-      tool === "hand" || spaceDownRef.current || e.button === 1;
+    const isPanGesture = tool === "hand" || spaceDownRef.current || e.button === 1;
     if (isPanGesture) {
       dragRef.current = { mode: "pan", startScreen: sp, startCam: { ...cameraRef.current } };
       setPanning(true);
@@ -730,9 +716,7 @@ export default function Whiteboard({ boardId, ref }: {
       if (id) {
         let sel: string[];
         if (e.shiftKey) {
-          sel = selection.includes(id)
-            ? selection.filter((s) => s !== id)
-            : [...selection, id];
+          sel = selection.includes(id) ? selection.filter((s) => s !== id) : [...selection, id];
           setSelection(sel);
           if (!sel.includes(id)) return;
         } else {
@@ -914,11 +898,7 @@ export default function Whiteboard({ boardId, ref }: {
           drag.moved = true;
         }
         if (!drag.moved) return;
-        setItems(
-          drag.orig.map((it) =>
-            drag.ids.has(it.id) ? translateItem(it, dx, dy) : it
-          )
-        );
+        setItems(drag.orig.map((it) => (drag.ids.has(it.id) ? translateItem(it, dx, dy) : it)));
         break;
       }
       case "resize": {
@@ -926,9 +906,7 @@ export default function Whiteboard({ boardId, ref }: {
         const dy = wp.y - drag.startWorld.y;
         const nb = computeResizedBounds(drag.origBounds, drag.handle, dx, dy);
         setItems(
-          drag.orig.map((it) =>
-            drag.ids.has(it.id) ? scaleItem(it, drag.origBounds, nb) : it
-          )
+          drag.orig.map((it) => (drag.ids.has(it.id) ? scaleItem(it, drag.origBounds, nb) : it)),
         );
         break;
       }
@@ -936,10 +914,8 @@ export default function Whiteboard({ boardId, ref }: {
         const snapped = snapEndpoint(wp, itemsRef.current);
         setItems((prev) =>
           prev.map((it) =>
-            it.id === drag.id && it.type === "connector"
-              ? { ...it, [drag.which]: snapped }
-              : it
-          )
+            it.id === drag.id && it.type === "connector" ? { ...it, [drag.which]: snapped } : it,
+          ),
         );
         break;
       }
@@ -959,8 +935,8 @@ export default function Whiteboard({ boardId, ref }: {
           prev.map((it) =>
             it.id === drag.id && it.type === "shape"
               ? { ...it, x: b.x, y: b.y, width: b.width, height: b.height }
-              : it
-          )
+              : it,
+          ),
         );
         break;
       }
@@ -971,7 +947,7 @@ export default function Whiteboard({ boardId, ref }: {
             const last = it.points[it.points.length - 1];
             if (dist(last, wp) < 0.75 / cameraRef.current.z) return it;
             return { ...it, points: [...it.points, wp] };
-          })
+          }),
         );
         break;
       }
@@ -979,10 +955,8 @@ export default function Whiteboard({ boardId, ref }: {
         const snapped = snapEndpoint(wp, itemsRef.current);
         setItems((prev) =>
           prev.map((it) =>
-            it.id === drag.id && it.type === "connector"
-              ? { ...it, to: snapped }
-              : it
-          )
+            it.id === drag.id && it.type === "connector" ? { ...it, to: snapped } : it,
+          ),
         );
         break;
       }
@@ -1137,7 +1111,7 @@ export default function Whiteboard({ boardId, ref }: {
       ? (items.find(
           (it) =>
             it.id === editingId &&
-            (it.type === "sticky" || it.type === "shape" || it.type === "text")
+            (it.type === "sticky" || it.type === "shape" || it.type === "text"),
         ) as StickyItem | ShapeItem | TextItem | undefined)
       : undefined;
 
@@ -1152,14 +1126,13 @@ export default function Whiteboard({ boardId, ref }: {
           : "cur-cross";
 
   const selHasType = useCallback(
-    (...types: BoardItem["type"][]) =>
-      selectedItems.some((it) => types.includes(it.type)),
-    [selectedItems]
+    (...types: BoardItem["type"][]) => selectedItems.some((it) => types.includes(it.type)),
+    [selectedItems],
   );
 
   const currentFontSize = (() => {
     const it = selectedItems.find(
-      (i) => i.type === "sticky" || i.type === "shape" || i.type === "text"
+      (i) => i.type === "sticky" || i.type === "shape" || i.type === "text",
     );
     return it && "fontSize" in it ? Math.round(it.fontSize) : null;
   })();
@@ -1218,12 +1191,7 @@ export default function Whiteboard({ boardId, ref }: {
 
         <g transform={`translate(${camera.x} ${camera.y}) scale(${z})`}>
           {items.map((it) => (
-            <ItemView
-              key={it.id}
-              item={it}
-              byId={byId}
-              editing={editingId === it.id}
-            />
+            <ItemView key={it.id} item={it} byId={byId} editing={editingId === it.id} />
           ))}
 
           {/* selection outlines */}
@@ -1260,8 +1228,16 @@ export default function Whiteboard({ boardId, ref }: {
               />
               {HANDLES.map((h) => {
                 const b = selectionBounds;
-                const hx = h.includes("w") ? b.x : h.includes("e") ? b.x + b.width : b.x + b.width / 2;
-                const hy = h.includes("n") ? b.y : h.includes("s") ? b.y + b.height : b.y + b.height / 2;
+                const hx = h.includes("w")
+                  ? b.x
+                  : h.includes("e")
+                    ? b.x + b.width
+                    : b.x + b.width / 2;
+                const hy = h.includes("n")
+                  ? b.y
+                  : h.includes("s")
+                    ? b.y + b.height
+                    : b.y + b.height / 2;
                 const vs = 9 / z;
                 const hs = 22 / z;
                 return (
@@ -1396,9 +1372,7 @@ export default function Whiteboard({ boardId, ref }: {
                     title="塗りの色"
                     onClick={() =>
                       applyStyle((it) =>
-                        it.type === "sticky" || it.type === "shape"
-                          ? { ...it, fill: c }
-                          : it
+                        it.type === "sticky" || it.type === "shape" ? { ...it, fill: c } : it,
                       )
                     }
                   />
@@ -1409,7 +1383,7 @@ export default function Whiteboard({ boardId, ref }: {
                     title="塗りなし"
                     onClick={() =>
                       applyStyle((it) =>
-                        it.type === "shape" ? { ...it, fill: "transparent" } : it
+                        it.type === "shape" ? { ...it, fill: "transparent" } : it,
                       )
                     }
                   />
@@ -1456,7 +1430,7 @@ export default function Whiteboard({ boardId, ref }: {
                       applyStyle((it) =>
                         it.type === "shape" || it.type === "pen" || it.type === "connector"
                           ? { ...it, strokeWidth: w }
-                          : it
+                          : it,
                       )
                     }
                   >
@@ -1480,9 +1454,7 @@ export default function Whiteboard({ boardId, ref }: {
                       a === "none" ? "矢印なし" : a === "end" ? "片方向の矢印" : "双方向の矢印"
                     }
                     onClick={() =>
-                      applyStyle((it) =>
-                        it.type === "connector" ? { ...it, arrow: a } : it
-                      )
+                      applyStyle((it) => (it.type === "connector" ? { ...it, arrow: a } : it))
                     }
                   >
                     <IconArrowStyle kind={a} width={17} height={17} />
@@ -1504,7 +1476,7 @@ export default function Whiteboard({ boardId, ref }: {
                     applyStyle((it) =>
                       it.type === "sticky" || it.type === "shape" || it.type === "text"
                         ? { ...it, fontSize: nextFontSize(it.fontSize, -1) }
-                        : it
+                        : it,
                     )
                   }
                 >
@@ -1519,7 +1491,7 @@ export default function Whiteboard({ boardId, ref }: {
                     applyStyle((it) =>
                       it.type === "sticky" || it.type === "shape" || it.type === "text"
                         ? { ...it, fontSize: nextFontSize(it.fontSize, 1) }
-                        : it
+                        : it,
                     )
                   }
                 >
@@ -1703,11 +1675,7 @@ export default function Whiteboard({ boardId, ref }: {
         <button className="icon-btn" title="縮小" onClick={() => zoomAtCenter(0.8)}>
           <IconMinus />
         </button>
-        <button
-          className="zoom-value"
-          title="100%に戻す"
-          onClick={() => zoomAtCenter(1, true)}
-        >
+        <button className="zoom-value" title="100%に戻す" onClick={() => zoomAtCenter(1, true)}>
           {Math.round(z * 100)}%
         </button>
         <button className="icon-btn" title="拡大" onClick={() => zoomAtCenter(1.25)}>

@@ -20,12 +20,12 @@ flowchart LR
 
 [`next.config.ts`](../next.config.ts) で以下を設定しています。
 
-| 設定 | 値 | 目的 |
-|------|-----|------|
-| `output` | `"export"` | 静的 HTML/JS/CSS を `out/` に出力 |
-| `basePath` | `process.env.NEXT_PUBLIC_BASE_PATH \|\| ""` | GitHub Pages のサブパス対応 |
-| `trailingSlash` | `true` | 静的ホスティングでのパス解決を安定化 |
-| `images.unoptimized` | `true` | 静的エクスポートでは Image Optimization 不可のため |
+| 設定                 | 値                                          | 目的                                               |
+| -------------------- | ------------------------------------------- | -------------------------------------------------- |
+| `output`             | `"export"`                                  | 静的 HTML/JS/CSS を `out/` に出力                  |
+| `basePath`           | `process.env.NEXT_PUBLIC_BASE_PATH \|\| ""` | GitHub Pages のサブパス対応                        |
+| `trailingSlash`      | `true`                                      | 静的ホスティングでのパス解決を安定化               |
+| `images.unoptimized` | `true`                                      | 静的エクスポートでは Image Optimization 不可のため |
 
 GitHub Pages では `.github/workflows/deploy.yml` が `NEXT_PUBLIC_BASE_PATH=/<リポジトリ名>` を設定してビルドします。
 
@@ -89,12 +89,12 @@ Next.js の App Router は **単一ルート**（`/`）のみです。ボード�
 
 外部の状態管理ライブラリ（Redux、Zustand 等）は使用していません。`Whiteboard` 内で以下のパターンを組み合わせています。
 
-| 手段 | 用途 |
-|------|------|
-| `useState` | `items`, `camera`, `tool`, `selection`, `editingId` など UI 状態 |
-| `useRef` | ドラッグ中の一時状態、ポインタ追跡、Undo/Redo スタック、クリップボード |
-| `useReducer` | `forceRender` — ref のみ更新した場合の強制再描画 |
-| `useMemo` | `byId`（id → item の Map）のキャッシュ |
+| 手段         | 用途                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `useState`   | `items`, `camera`, `tool`, `selection`, `editingId` など UI 状態       |
+| `useRef`     | ドラッグ中の一時状態、ポインタ追跡、Undo/Redo スタック、クリップボード |
+| `useReducer` | `forceRender` — ref のみ更新した場合の強制再描画                       |
+| `useMemo`    | `byId`（id → item の Map）のキャッシュ                                 |
 
 ### 自動保存
 
@@ -108,13 +108,13 @@ Next.js の App Router は **単一ルート**（`/`）のみです。ボード�
 
 `Whiteboard` がマウス・タッチ・キーボードを統合して処理します。
 
-| 入力 | 動作 |
-|------|------|
-| マウスホイール | ズーム（Ctrl 押下時はポインタ位置を中心に） |
-| Space + ドラッグ | キャンバスパン |
-| 1 本指タッチ | 選択ツール時はパン、描画ツール時は描画 |
-| 2 本指タッチ | パン & ピンチズーム |
-| キーボード | ツール切り替え、Undo/Redo、コピー&ペースト、矢印キーで微移動 |
+| 入力             | 動作                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| マウスホイール   | ズーム（Ctrl 押下時はポインタ位置を中心に）                  |
+| Space + ドラッグ | キャンバスパン                                               |
+| 1 本指タッチ     | 選択ツール時はパン、描画ツール時は描画                       |
+| 2 本指タッチ     | パン & ピンチズーム                                          |
+| キーボード       | ツール切り替え、Undo/Redo、コピー&ペースト、矢印キーで微移動 |
 
 ツールごとに `pointerdown` / `pointermove` / `pointerup` のハンドラで分岐します。`pointerId` を `Map` で追跡し、マルチタッチに対応しています。
 
