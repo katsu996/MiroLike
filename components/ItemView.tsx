@@ -53,7 +53,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
   switch (item.type) {
     case "sticky":
       return (
-        <g data-item-id={item.id}>
+        <g aria-label={item.text ? `付箋: ${item.text}` : "付箋"} data-item-id={item.id}>
           <rect
             x={item.x}
             y={item.y}
@@ -81,7 +81,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
 
     case "shape":
       return (
-        <g data-item-id={item.id}>
+        <g aria-label={item.text ? `図形: ${item.text}` : "図形"} data-item-id={item.id}>
           {shapeElement(item)}
           {/* Hit area so transparent shapes can still be grabbed anywhere inside. */}
           <rect
@@ -110,7 +110,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
 
     case "text":
       return (
-        <g data-item-id={item.id}>
+        <g aria-label={item.text ? `テキスト: ${item.text}` : "テキスト"} data-item-id={item.id}>
           <rect
             x={item.x}
             y={item.y}
@@ -141,7 +141,11 @@ function ItemViewInner({ item, byId, editing }: Props) {
     case "pen": {
       const d = penPath(item.points);
       return (
-        <g data-item-id={item.id} transform={`translate(${item.x} ${item.y})`}>
+        <g
+          aria-label="手書き線"
+          data-item-id={item.id}
+          transform={`translate(${item.x} ${item.y})`}
+        >
           <path
             d={d}
             fill="none"
@@ -167,7 +171,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
       const p2 = getEndPoint(item.to, byId);
       const headSize = 5 + item.strokeWidth * 2.6;
       return (
-        <g data-item-id={item.id}>
+        <g aria-label="コネクタ" data-item-id={item.id}>
           <line
             x1={p1.x}
             y1={p1.y}

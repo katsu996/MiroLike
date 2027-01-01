@@ -23,9 +23,9 @@ function formatDate(ts: number): string {
 function BoardPreview({ items }: { items: BoardItem[] }) {
   if (items.length === 0) {
     return (
-      <div style={{ color: "#c4c9d4" }}>
+      <span style={{ color: "#c4c9d4" }}>
         <IconBoard width={40} height={40} />
-      </div>
+      </span>
     );
   }
   const byId = new Map(items.map((it) => [it.id, it]));
@@ -36,7 +36,7 @@ function BoardPreview({ items }: { items: BoardItem[] }) {
   const sw = Math.max(b.width, b.height) / 80;
 
   return (
-    <svg viewBox={vb} preserveAspectRatio="xMidYMid meet">
+    <svg viewBox={vb} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       {items.slice(0, 300).map((it) => {
         switch (it.type) {
           case "sticky":
@@ -195,46 +195,40 @@ export default function Dashboard() {
         ) : (
           <div className="boards-grid">
             {boards.map((m) => (
-              <div
-                key={m.id}
-                className="board-card"
-                role="button"
-                tabIndex={0}
-                onClick={() => openBoard(m.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") openBoard(m.id);
-                }}
-              >
-                <div className="board-card-preview">
-                  <BoardPreview items={docs.get(m.id)?.items ?? []} />
-                </div>
-                <div className="board-card-body">
-                  <div style={{ minWidth: 0 }}>
-                    <p className="board-card-name">{m.name}</p>
-                    <p className="board-card-date">{formatDate(m.updatedAt)}</p>
-                  </div>
-                  <div className="board-card-actions">
-                    <button
-                      className="mini-btn"
-                      title="名前を変更"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRename(m);
-                      }}
-                    >
-                      <IconEdit width={16} height={16} />
-                    </button>
-                    <button
-                      className="mini-btn danger"
-                      title="削除"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(m);
-                      }}
-                    >
-                      <IconTrash width={16} height={16} />
-                    </button>
-                  </div>
+              <div key={m.id} className="board-card">
+                <button
+                  type="button"
+                  className="board-card-open"
+                  aria-label={`ボードを開く: ${m.name}`}
+                  onClick={() => openBoard(m.id)}
+                >
+                  <span className="board-card-preview">
+                    <BoardPreview items={docs.get(m.id)?.items ?? []} />
+                  </span>
+                  <span className="board-card-body">
+                    <span className="board-card-name">{m.name}</span>
+                    <span className="board-card-date">{formatDate(m.updatedAt)}</span>
+                  </span>
+                </button>
+                <div className="board-card-actions">
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    title="名前を変更"
+                    aria-label={`名前を変更: ${m.name}`}
+                    onClick={() => handleRename(m)}
+                  >
+                    <IconEdit width={16} height={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-btn danger"
+                    title="削除"
+                    aria-label={`削除: ${m.name}`}
+                    onClick={() => handleDelete(m)}
+                  >
+                    <IconTrash width={16} height={16} />
+                  </button>
                 </div>
               </div>
             ))}
