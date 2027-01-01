@@ -1370,6 +1370,7 @@ export default function Whiteboard({
                     className="swatch"
                     style={{ background: c }}
                     title="塗りの色"
+                    aria-label={`塗りの色 ${c}`}
                     onClick={() =>
                       applyStyle((it) =>
                         it.type === "sticky" || it.type === "shape" ? { ...it, fill: c } : it,
@@ -1381,6 +1382,7 @@ export default function Whiteboard({
                   <button
                     className="swatch transparent"
                     title="塗りなし"
+                    aria-label="塗りなし"
                     onClick={() =>
                       applyStyle((it) =>
                         it.type === "shape" ? { ...it, fill: "transparent" } : it,
@@ -1402,6 +1404,7 @@ export default function Whiteboard({
                     className="swatch"
                     style={{ background: c }}
                     title="線・文字の色"
+                    aria-label={`線・文字の色 ${c}`}
                     onClick={() =>
                       applyStyle((it) => {
                         if (it.type === "shape" || it.type === "pen" || it.type === "connector") {
@@ -1426,6 +1429,7 @@ export default function Whiteboard({
                     key={w}
                     className="width-btn"
                     title={`線の太さ ${w}px`}
+                    aria-label={`線の太さ ${w}px`}
                     onClick={() =>
                       applyStyle((it) =>
                         it.type === "shape" || it.type === "pen" || it.type === "connector"
@@ -1601,6 +1605,7 @@ export default function Whiteboard({
               <button
                 key={c}
                 className={`swatch${defaults.stickyFill === c ? " active" : ""}`}
+                aria-label={`付箋の色 ${c}`}
                 style={{ background: c }}
                 onClick={() => setDefaults((d) => ({ ...d, stickyFill: c }))}
               />
@@ -1633,6 +1638,7 @@ export default function Whiteboard({
               <button
                 key={c}
                 className={`swatch${defaults.penStroke === c ? " active" : ""}`}
+                aria-label={`ペンの色 ${c}`}
                 style={{ background: c }}
                 onClick={() => setDefaults((d) => ({ ...d, penStroke: c }))}
               />
@@ -1644,6 +1650,7 @@ export default function Whiteboard({
               <button
                 key={w}
                 className={`width-btn${defaults.penWidth === w ? " active" : ""}`}
+                aria-label={`ペンの太さ ${w}px`}
                 onClick={() => setDefaults((d) => ({ ...d, penWidth: w }))}
               >
                 <span className="bar" style={{ height: w }} />

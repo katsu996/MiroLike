@@ -58,7 +58,7 @@ pnpm run dev
 - `pnpm run type-check`: TypeScript
 - `pnpm run check`: 上記の静的検査
 
-旧 Next Core Web Vitals と TypeScript のルールを公式移行ツールで変換し、Next 固有の未実装ルールは Oxlint の JavaScript プラグイン機能で維持しています。React の非推奨 API は型認識ルールで検査します。
+Oxlint の標準ルール検査と組み込み Next.js・React・TypeScript・import・アクセシビリティプラグインを使用します。リポジトリ固有のルールや外部 ESLint プラグインは使用しません。Oxfmt は標準のフォーマット設定を使用します。
 
 ## ビルド
 
