@@ -22,20 +22,13 @@ function shapeElement(it: ShapeItem) {
     case "ellipse":
       return <ellipse cx={cx} cy={cy} rx={w / 2} ry={h / 2} {...common} />;
     case "round":
-      return (
-        <rect x={x} y={y} width={w} height={h} rx={Math.min(18, h / 4, w / 4)} {...common} />
-      );
+      return <rect x={x} y={y} width={w} height={h} rx={Math.min(18, h / 4, w / 4)} {...common} />;
     case "diamond":
       return (
-        <path
-          d={`M ${cx} ${y} L ${x + w} ${cy} L ${cx} ${y + h} L ${x} ${cy} Z`}
-          {...common}
-        />
+        <path d={`M ${cx} ${y} L ${x + w} ${cy} L ${cx} ${y + h} L ${x} ${cy} Z`} {...common} />
       );
     case "triangle":
-      return (
-        <path d={`M ${cx} ${y} L ${x + w} ${y + h} L ${x} ${y + h} Z`} {...common} />
-      );
+      return <path d={`M ${cx} ${y} L ${x + w} ${y + h} L ${x} ${y + h} Z`} {...common} />;
     case "parallelogram": {
       const o = w * 0.22;
       return (
@@ -78,10 +71,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
               height={item.height}
               pointerEvents="none"
             >
-              <div
-                className="item-text"
-                style={{ fontSize: item.fontSize, color: TEXT_COLOR }}
-              >
+              <div className="item-text" style={{ fontSize: item.fontSize, color: TEXT_COLOR }}>
                 {item.text}
               </div>
             </foreignObject>
@@ -110,10 +100,7 @@ function ItemViewInner({ item, byId, editing }: Props) {
               height={item.height}
               pointerEvents="none"
             >
-              <div
-                className="item-text"
-                style={{ fontSize: item.fontSize, color: TEXT_COLOR }}
-              >
+              <div className="item-text" style={{ fontSize: item.fontSize, color: TEXT_COLOR }}>
                 {item.text}
               </div>
             </foreignObject>

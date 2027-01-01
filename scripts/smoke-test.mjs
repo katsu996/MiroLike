@@ -22,7 +22,10 @@ await page.waitForTimeout(800);
 await page.screenshot({ path: shots + "/01-dashboard-empty.png" });
 
 // 2. Create board
-await page.getByRole("button", { name: /新しいボード|ボードを作成/ }).first().click();
+await page
+  .getByRole("button", { name: /新しいボード|ボードを作成/ })
+  .first()
+  .click();
 await page.waitForTimeout(800);
 if (!page.url().includes("#/b/")) throw new Error("board did not open: " + page.url());
 await page.screenshot({ path: shots + "/02-board-empty.png" });
@@ -115,7 +118,10 @@ for (const t of ["sticky", "shape", "text", "pen", "connector"]) {
   if (!types.includes(t)) throw new Error(`missing persisted item type: ${t}`);
 }
 const conn = stored.items.find((i) => i.type === "connector");
-console.log("connector attachments:", JSON.stringify({ from: conn.from.itemId ?? null, to: conn.to.itemId ?? null }));
+console.log(
+  "connector attachments:",
+  JSON.stringify({ from: conn.from.itemId ?? null, to: conn.to.itemId ?? null }),
+);
 
 // 12. Reload → items still there
 await page.reload();
@@ -130,18 +136,24 @@ assert.equal(await page.locator(".zoom-value").innerText(), zoom);
 // The selection and history must follow the currently loaded items.
 const undo = page.getByTitle("元に戻す (Ctrl+Z)");
 const redo = page.getByTitle("やり直す (Ctrl+Y)");
-assert.ok(await undo.isDisabled() && await redo.isDisabled());
+assert.ok((await undo.isDisabled()) && (await redo.isDisabled()));
 await page.keyboard.press("Control+a");
 await page.keyboard.press("Delete");
 await page.locator("[data-item-id]").first().waitFor({ state: "detached" });
-assert.ok(await undo.isEnabled() && await redo.isDisabled());
+assert.ok((await undo.isEnabled()) && (await redo.isDisabled()));
 await page.keyboard.press("Control+z");
-await page.locator("[data-item-id]").nth(count - 1).waitFor();
-assert.ok(await undo.isDisabled() && await redo.isEnabled());
+await page
+  .locator("[data-item-id]")
+  .nth(count - 1)
+  .waitFor();
+assert.ok((await undo.isDisabled()) && (await redo.isEnabled()));
 await redo.click();
 await page.locator("[data-item-id]").first().waitFor({ state: "detached" });
 await undo.click();
-await page.locator("[data-item-id]").nth(count - 1).waitFor();
+await page
+  .locator("[data-item-id]")
+  .nth(count - 1)
+  .waitFor();
 
 // 13. Rename board and go back to dashboard
 await page.getByLabel("ボード名").fill("企画ブレスト");
@@ -158,21 +170,32 @@ await page.getByRole("button", { name: "新しいボード" }).click();
 await canvas.waitFor();
 const second = boardId();
 assert.notEqual(second, first);
-const switchTo = (id) => page.evaluate((id) => { location.hash = `/b/${id}`; }, id);
+const switchTo = (id) =>
+  page.evaluate((id) => {
+    location.hash = `/b/${id}`;
+  }, id);
 await page.getByTitle("拡大").click();
 const secondZoom = await page.locator(".zoom-value").innerText();
 await page.getByLabel("ボード名").fill("別のボード");
 await switchTo(first);
-await page.locator("[data-item-id]").nth(count - 1).waitFor();
+await page
+  .locator("[data-item-id]")
+  .nth(count - 1)
+  .waitFor();
 assert.equal(await page.getByLabel("ボード名").inputValue(), renamed.name);
 assert.equal(await page.locator(".zoom-value").innerText(), zoom);
-assert.ok(await undo.isDisabled() && await redo.isDisabled());
+assert.ok((await undo.isDisabled()) && (await redo.isDisabled()));
 await page.keyboard.press("Control+a");
 await page.keyboard.press("Control+d");
-await page.locator("[data-item-id]").nth(count * 2 - 1).waitFor();
+await page
+  .locator("[data-item-id]")
+  .nth(count * 2 - 1)
+  .waitFor();
 await switchTo(second);
-await page.waitForFunction(() => document.querySelector(".board-name-input")?.value === "別のボード");
-assert.ok(await undo.isDisabled() && await redo.isDisabled());
+await page.waitForFunction(
+  () => document.querySelector(".board-name-input")?.value === "別のボード",
+);
+assert.ok((await undo.isDisabled()) && (await redo.isDisabled()));
 assert.equal((await readBoard(first)).items.length, count * 2);
 assert.equal((await readBoard(first)).name, renamed.name);
 assert.deepEqual((await readBoard(second)).items, []);
@@ -194,7 +217,10 @@ mobile.on("pageerror", (err) => errors.push(`mobile pageerror: ${err.message}`))
 await mobile.goto(BASE + "/");
 await mobile.waitForTimeout(600);
 // Separate browser context = empty localStorage, so create a board here.
-await mobile.getByRole("button", { name: /新しいボード|ボードを作成/ }).first().tap();
+await mobile
+  .getByRole("button", { name: /新しいボード|ボードを作成/ })
+  .first()
+  .tap();
 await mobile.waitForTimeout(800);
 // Place a sticky via touch so the canvas has content.
 await mobile.getByTitle("付箋 (S)").tap();
@@ -207,16 +233,60 @@ await mobile.screenshot({ path: shots + "/09-mobile-board.png" });
 
 // touch pan with one finger (select tool on empty canvas)
 const mc = mobile.locator("svg.board-canvas");
-await mc.dispatchEvent("pointerdown", { pointerId: 11, pointerType: "touch", clientX: 200, clientY: 400, button: 0, buttons: 1, isPrimary: true });
-await mc.dispatchEvent("pointermove", { pointerId: 11, pointerType: "touch", clientX: 260, clientY: 480, buttons: 1 });
-await mc.dispatchEvent("pointerup", { pointerId: 11, pointerType: "touch", clientX: 260, clientY: 480 });
+await mc.dispatchEvent("pointerdown", {
+  pointerId: 11,
+  pointerType: "touch",
+  clientX: 200,
+  clientY: 400,
+  button: 0,
+  buttons: 1,
+  isPrimary: true,
+});
+await mc.dispatchEvent("pointermove", {
+  pointerId: 11,
+  pointerType: "touch",
+  clientX: 260,
+  clientY: 480,
+  buttons: 1,
+});
+await mc.dispatchEvent("pointerup", {
+  pointerId: 11,
+  pointerType: "touch",
+  clientX: 260,
+  clientY: 480,
+});
 await mobile.waitForTimeout(300);
 
 // pinch zoom via two pointers
-await mc.dispatchEvent("pointerdown", { pointerId: 21, pointerType: "touch", clientX: 150, clientY: 400, isPrimary: true, buttons: 1 });
-await mc.dispatchEvent("pointerdown", { pointerId: 22, pointerType: "touch", clientX: 250, clientY: 400, buttons: 1 });
-await mc.dispatchEvent("pointermove", { pointerId: 21, pointerType: "touch", clientX: 100, clientY: 400, buttons: 1 });
-await mc.dispatchEvent("pointermove", { pointerId: 22, pointerType: "touch", clientX: 300, clientY: 400, buttons: 1 });
+await mc.dispatchEvent("pointerdown", {
+  pointerId: 21,
+  pointerType: "touch",
+  clientX: 150,
+  clientY: 400,
+  isPrimary: true,
+  buttons: 1,
+});
+await mc.dispatchEvent("pointerdown", {
+  pointerId: 22,
+  pointerType: "touch",
+  clientX: 250,
+  clientY: 400,
+  buttons: 1,
+});
+await mc.dispatchEvent("pointermove", {
+  pointerId: 21,
+  pointerType: "touch",
+  clientX: 100,
+  clientY: 400,
+  buttons: 1,
+});
+await mc.dispatchEvent("pointermove", {
+  pointerId: 22,
+  pointerType: "touch",
+  clientX: 300,
+  clientY: 400,
+  buttons: 1,
+});
 await mc.dispatchEvent("pointerup", { pointerId: 21, pointerType: "touch" });
 await mc.dispatchEvent("pointerup", { pointerId: 22, pointerType: "touch" });
 await mobile.waitForTimeout(300);

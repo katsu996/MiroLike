@@ -1,14 +1,7 @@
-import type {
-  BoardItem,
-  Bounds,
-  ConnectorEnd,
-  Point,
-} from "./types";
+import type { BoardItem, Bounds, ConnectorEnd, Point } from "./types";
 
 export function uid(): string {
-  return (
-    Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4)
-  );
+  return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 }
 
 export function clamp(v: number, min: number, max: number): number {
@@ -45,10 +38,7 @@ export function boundsUnion(a: Bounds, b: Bounds): Bounds {
 
 export function boundsIntersect(a: Bounds, b: Bounds): boolean {
   return (
-    a.x <= b.x + b.width &&
-    b.x <= a.x + a.width &&
-    a.y <= b.y + b.height &&
-    b.y <= a.y + a.height
+    a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height
   );
 }
 
@@ -62,10 +52,7 @@ export function pointInBounds(p: Point, b: Bounds, pad = 0): boolean {
 }
 
 /** Resolve the world position of a connector endpoint (attached or free). */
-export function getEndPoint(
-  end: ConnectorEnd,
-  byId: Map<string, BoardItem>
-): Point {
+export function getEndPoint(end: ConnectorEnd, byId: Map<string, BoardItem>): Point {
   if (end.itemId) {
     const it = byId.get(end.itemId);
     if (it && it.type !== "connector") {
@@ -78,10 +65,7 @@ export function getEndPoint(
   return { x: end.x, y: end.y };
 }
 
-export function getItemBounds(
-  item: BoardItem,
-  byId: Map<string, BoardItem>
-): Bounds {
+export function getItemBounds(item: BoardItem, byId: Map<string, BoardItem>): Bounds {
   if (item.type === "connector") {
     const p1 = getEndPoint(item.from, byId);
     const p2 = getEndPoint(item.to, byId);
@@ -95,10 +79,7 @@ export function getItemBounds(
   };
 }
 
-export function getItemsBounds(
-  items: BoardItem[],
-  byId: Map<string, BoardItem>
-): Bounds | null {
+export function getItemsBounds(items: BoardItem[], byId: Map<string, BoardItem>): Bounds | null {
   let acc: Bounds | null = null;
   for (const it of items) {
     const b = getItemBounds(it, byId);
@@ -196,7 +177,7 @@ export function scaleItem(item: BoardItem, ob: Bounds, nb: Bounds): BoardItem {
 export function cloneWithNewIds(
   src: BoardItem[],
   byId: Map<string, BoardItem>,
-  offset: number
+  offset: number,
 ): BoardItem[] {
   const idMap = new Map<string, string>();
   for (const it of src) idMap.set(it.id, uid());
@@ -220,7 +201,7 @@ export function cloneWithNewIds(
 export function removeItems(
   items: BoardItem[],
   removed: Set<string>,
-  byId: Map<string, BoardItem>
+  byId: Map<string, BoardItem>,
 ): BoardItem[] {
   return items
     .filter((it) => !removed.has(it.id))

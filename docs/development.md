@@ -2,9 +2,9 @@
 
 ## 前提環境
 
-| 項目 | バージョン |
-|------|-----------|
-| Node.js | 26.15.1（[mise.toml](../mise.toml) と CI で固定） |
+| 項目                 | バージョン                                                                   |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Node.js              | 26.15.1（[mise.toml](../mise.toml) と CI で固定）                            |
 | パッケージマネージャ | pnpm 12.30.0（[`package.json`](../package.json) の `packageManager` で固定） |
 
 ## セットアップ
@@ -18,13 +18,13 @@ pnpm install --frozen-lockfile
 
 [`package.json`](../package.json) で定義されているコマンド:
 
-| コマンド | 説明 |
-|---------|------|
-| `pnpm run dev` | 開発サーバーを起動（`http://localhost:3000`） |
-| `pnpm run build` | 本番ビルド。`out/` に静的ファイルを生成 |
-| `pnpm run start` | `next start`（静的エクスポート構成では通常未使用） |
-| `pnpm run lint` | ESLint で Next.js Core Web Vitals と TypeScript のルールを確認 |
-| `pnpm run test:e2e` | Playwright スモークテストを実行 |
+| コマンド            | 説明                                                           |
+| ------------------- | -------------------------------------------------------------- |
+| `pnpm run dev`      | 開発サーバーを起動（`http://localhost:3000`）                  |
+| `pnpm run build`    | 本番ビルド。`out/` に静的ファイルを生成                        |
+| `pnpm run start`    | `next start`（静的エクスポート構成では通常未使用）             |
+| `pnpm run lint`     | ESLint で Next.js Core Web Vitals と TypeScript のルールを確認 |
+| `pnpm run test:e2e` | Playwright スモークテストを実行                                |
 
 ### 開発サーバー
 
@@ -94,8 +94,8 @@ pnpm run test:e2e
 
 ### 環境変数
 
-| 変数 | デフォルト | 説明 |
-|------|-----------|------|
+| 変数             | デフォルト              | 説明                   |
+| ---------------- | ----------------------- | ---------------------- |
 | `SMOKE_BASE_URL` | `http://localhost:8080` | テスト対象のベース URL |
 
 別ポートで配信している場合:
@@ -106,10 +106,10 @@ SMOKE_BASE_URL=http://localhost:3000 pnpm run test:e2e
 
 ## 環境変数
 
-| 変数 | 設定場所 | 説明 |
-|------|---------|------|
-| `NEXT_PUBLIC_BASE_PATH` | ビルド時 | GitHub Pages 用のベースパス。例: `/miro` |
-| `SMOKE_BASE_URL` | E2E 実行時 | テスト対象 URL |
+| 変数                    | 設定場所   | 説明                                     |
+| ----------------------- | ---------- | ---------------------------------------- |
+| `NEXT_PUBLIC_BASE_PATH` | ビルド時   | GitHub Pages 用のベースパス。例: `/miro` |
+| `SMOKE_BASE_URL`        | E2E 実行時 | テスト対象 URL                           |
 
 `NEXT_PUBLIC_BASE_PATH` は [`next.config.ts`](../next.config.ts) で読み込まれ、`basePath` として設定されます。ローカル開発時は未設定（空文字）で問題ありません。
 
@@ -135,11 +135,11 @@ SMOKE_BASE_URL=http://localhost:3000 pnpm run test:e2e
 
 ## CI の現状
 
-| 項目 | 状態 |
-|------|------|
-| ビルド & デプロイ | CI で実行 |
-| lint | CI 未実行 |
-| E2E テスト | CI 未実行（手動で上記手順が必要） |
+| 項目              | 状態                              |
+| ----------------- | --------------------------------- |
+| ビルド & デプロイ | CI で実行                         |
+| lint              | CI 未実行                         |
+| E2E テスト        | CI 未実行（手動で上記手順が必要） |
 
 PR 前にはローカルで `pnpm run build` の実行を推奨します。`Whiteboard.tsx` を変更した場合は E2E テストも実行してください。
 

@@ -19,17 +19,17 @@
 
 ## キーボードショートカット
 
-| キー | 動作 |
-| --- | --- |
+| キー                      | 動作                                                       |
+| ------------------------- | ---------------------------------------------------------- |
 | V / H / S / R / T / P / L | 選択 / 手のひら / 付箋 / 図形 / テキスト / ペン / コネクタ |
-| Space + ドラッグ | キャンバスの移動 |
-| Ctrl + ホイール | ズーム |
-| Ctrl + Z / Ctrl + Y | 元に戻す / やり直す |
-| Ctrl + C / V / X / D | コピー / 貼り付け / 切り取り / 複製 |
-| Ctrl + A | すべて選択 |
-| Delete / Backspace | 削除 |
-| 矢印キー (+Shift) | 微移動(大きく移動) |
-| ダブルクリック | テキスト編集 |
+| Space + ドラッグ          | キャンバスの移動                                           |
+| Ctrl + ホイール           | ズーム                                                     |
+| Ctrl + Z / Ctrl + Y       | 元に戻す / やり直す                                        |
+| Ctrl + C / V / X / D      | コピー / 貼り付け / 切り取り / 複製                        |
+| Ctrl + A                  | すべて選択                                                 |
+| Delete / Backspace        | 削除                                                       |
+| 矢印キー (+Shift)         | 微移動(大きく移動)                                         |
+| ダブルクリック            | テキスト編集                                               |
 
 ## 技術スタック
 
@@ -50,6 +50,15 @@ pnpm run dev
 ```
 
 <http://localhost:3000> を開きます。
+
+## コード品質
+
+- `pnpm run lint` / `pnpm run lint:fix`: Oxlint（型認識を含む）
+- `pnpm run format` / `pnpm run format:check`: Oxfmt
+- `pnpm run type-check`: TypeScript
+- `pnpm run check`: 上記の静的検査
+
+旧 Next Core Web Vitals と TypeScript のルールを公式移行ツールで変換し、Next 固有の未実装ルールは Oxlint の JavaScript プラグイン機能で維持しています。React の非推奨 API は型認識ルールで検査します。
 
 ## ビルド
 
