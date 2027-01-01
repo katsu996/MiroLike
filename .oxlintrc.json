@@ -50,8 +50,19 @@
     "typescript/prefer-as-const": "error",
     "typescript/prefer-namespace-keyword": "error",
     "typescript/triple-slash-reference": "error",
-    "next-extra/no-location-assign-relative-destination": "warn",
-    "typescript/no-deprecated": "error"
+    "typescript/no-deprecated": "error",
+    "no-restricted-properties": [
+      "warn",
+      {
+        "property": "assign",
+        "allowObjects": ["Object"],
+        "message": "Review location.assign navigation; use the Next.js router for internal navigation."
+      },
+      {
+        "property": "href",
+        "message": "Review location.href navigation; use the Next.js router for internal navigation."
+      }
+    ]
   },
   "overrides": [
     {
@@ -133,12 +144,6 @@
         "prefer-rest-params": "error",
         "prefer-spread": "error"
       }
-    }
-  ],
-  "jsPlugins": [
-    {
-      "name": "next-extra",
-      "specifier": "@next/eslint-plugin-next"
     }
   ]
 }

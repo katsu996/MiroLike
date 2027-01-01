@@ -7,7 +7,7 @@
 3. 変更を加える
 4. 以下をローカルで確認する
    - `pnpm run build` — ビルドが通ること
-   - `pnpm run lint` — ESLint で Next.js と TypeScript のルールを確認する
+   - `pnpm run lint` — Oxlint で Next.js と TypeScript のルールを確認する
    - `Whiteboard.tsx` を変更した場合: E2E スモークテスト（[development.md](./development.md) 参照）
 5. プルリクエストを作成する
 
