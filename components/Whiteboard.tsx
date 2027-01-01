@@ -90,6 +90,7 @@ type DragState =
       clickedId: string;
       shift: boolean;
       moved: boolean;
+      doubleTap: boolean;
     }
   | { mode: "marquee"; startWorld: Point; additive: string[] }
   | {
@@ -279,7 +280,12 @@ export default function Whiteboard({
   const selectionRef = useRef(selection);
   const clipboardRef = useRef<BoardItem[] | null>(null);
   const spaceDownRef = useRef(false);
-  const lastTapRef = useRef<{ id: string; time: number } | null>(null);
+  const lastTapRef = useRef<{
+    id: string;
+    time: number;
+    pointerType: string;
+    point: Point;
+  } | null>(null);
   const lastNudgeRef = useRef(0);
 
   useLayoutEffect(() => {
@@ -650,12 +656,16 @@ export default function Whiteboard({
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button === 2) return;
-    // The svg suppresses native focus changes (onMouseDown preventDefault),
-    // so explicitly commit any in-progress text edit when the canvas is hit.
+    // Pointer events cover mouse, pen and touch. Prevent browser focus changes
+    // before mounting a new editor, then focus the drawing surface explicitly.
+    e.preventDefault();
     if (editingId && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
     const svg = svgRef.current!;
+    svg.focus({ preventScroll: true });
+    const previousTap = lastTapRef.current;
+    lastTapRef.current = null;
     try {
       svg.setPointerCapture(e.pointerId);
     } catch {
@@ -724,16 +734,15 @@ export default function Whiteboard({
           setSelection(sel);
         }
 
-        if (e.pointerType === "touch") {
-          const last = lastTapRef.current;
-          const now = Date.now();
-          if (last && last.id === id && now - last.time < 400) {
-            lastTapRef.current = null;
-            startEditing(id);
-            return;
-          }
-          lastTapRef.current = { id, time: now };
-        }
+        // A pair of stationary primary-pointer taps edits an item on every
+        // device. A drag, pinch, modifier or different target does not count.
+        const doubleTap =
+          !e.shiftKey &&
+          e.button === 0 &&
+          previousTap?.id === id &&
+          previousTap.pointerType === e.pointerType &&
+          e.timeStamp - previousTap.time < 500 &&
+          dist(previousTap.point, sp) <= (e.pointerType === "touch" ? 20 : 5);
 
         pushHistory();
         dragRef.current = {
@@ -744,6 +753,7 @@ export default function Whiteboard({
           clickedId: id,
           shift: e.shiftKey,
           moved: false,
+          doubleTap,
         };
       } else {
         if (e.pointerType === "touch") {
@@ -969,16 +979,30 @@ export default function Whiteboard({
       if (pointersRef.current.size < 2) pinchRef.current = null;
       return;
     }
+    const drag = dragRef.current;
+    if (
+      e.type === "pointerup" &&
+      e.button === 0 &&
+      drag?.mode === "move" &&
+      !drag.moved &&
+      !drag.shift
+    ) {
+      if (drag.doubleTap) {
+        finishGesture();
+        startEditing(drag.clickedId);
+        return;
+      }
+      lastTapRef.current = {
+        id: drag.clickedId,
+        time: e.timeStamp,
+        pointerType: e.pointerType,
+        point: screenPoint(e),
+      };
+    }
     finishGesture();
   };
 
-  const onDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const el = (e.target as Element).closest("[data-item-id]");
-    const id = el?.getAttribute("data-item-id");
-    if (id) startEditing(id);
-  };
-
-  /* ---------- wheel ---------- */
+  /* ---------- browser gestures ---------- */
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -995,8 +1019,14 @@ export default function Whiteboard({
         setCamera({ x: cam.x - e.deltaX, y: cam.y - e.deltaY, z: cam.z });
       }
     };
+    // Native browser gesture defaults are separate from drawing actions.
+    const preventContextMenu = (e: MouseEvent) => e.preventDefault();
     svg.addEventListener("wheel", onWheel, { passive: false });
-    return () => svg.removeEventListener("wheel", onWheel);
+    svg.addEventListener("contextmenu", preventContextMenu);
+    return () => {
+      svg.removeEventListener("wheel", onWheel);
+      svg.removeEventListener("contextmenu", preventContextMenu);
+    };
   }, [zoomAt]);
 
   /* ---------- keyboard ---------- */
@@ -1153,23 +1183,30 @@ export default function Whiteboard({
 
   return (
     <div className="board-root">
+      <button
+        type="button"
+        className="btn-primary canvas-focus-button"
+        aria-controls="board-canvas"
+        onClick={() => svgRef.current?.focus({ preventScroll: true })}
+      >
+        描画エリアへ移動
+      </button>
       <svg
         ref={svgRef}
+        id="board-canvas"
         className={`board-canvas ${cursorClass}`}
+        role="application"
+        tabIndex={-1}
+        aria-label="ホワイトボード描画エリア"
+        aria-describedby="board-canvas-help"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        onDoubleClick={onDoubleClick}
-        onContextMenu={(e) => e.preventDefault()}
-        onMouseDown={(e) => {
-          // Keep the browser from stealing focus from a freshly mounted
-          // editing textarea (native mousedown would focus <body>).
-          if (!(e.target as Element).closest("textarea, input")) {
-            e.preventDefault();
-          }
-        }}
       >
+        <desc id="board-canvas-help">
+          キーボードで操作できます。Ctrl+AまたはCommand+Aで全選択し、矢印キーで移動できます。Tabキーで描画エリアからボード内容や操作ボタンに移動できます。
+        </desc>
         <defs>
           <pattern
             id="dot-grid"
@@ -1190,9 +1227,11 @@ export default function Whiteboard({
         />
 
         <g transform={`translate(${camera.x} ${camera.y}) scale(${z})`}>
-          {items.map((it) => (
-            <ItemView key={it.id} item={it} byId={byId} editing={editingId === it.id} />
-          ))}
+          <g role="document" tabIndex={items.length > 0 ? 0 : -1} aria-label="ボード上の内容">
+            {items.map((it) => (
+              <ItemView key={it.id} item={it} byId={byId} editing={editingId === it.id} />
+            ))}
+          </g>
 
           {/* selection outlines */}
           {selectedItems.map((it) => {

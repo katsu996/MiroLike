@@ -30,7 +30,23 @@ await page.waitForTimeout(800);
 if (!page.url().includes("#/b/")) throw new Error("board did not open: " + page.url());
 await page.screenshot({ path: shots + "/02-board-empty.png" });
 
-const canvas = page.locator("svg.board-canvas");
+const canvas = page.getByRole("application", { name: "ホワイトボード描画エリア" });
+const focusCanvas = page.getByRole("button", { name: "描画エリアへ移動" });
+
+// Keyboard entry is a real button, and the custom editor receives shortcuts.
+await focusCanvas.focus();
+await page.keyboard.press("Enter");
+assert.ok(await canvas.evaluate((element) => document.activeElement === element));
+await page.keyboard.press("Tab");
+assert.ok(
+  await page
+    .getByTitle("ボード一覧へ戻る")
+    .evaluate((element) => document.activeElement === element),
+);
+await focusCanvas.focus();
+await page.keyboard.press("Enter");
+await page.keyboard.press("s");
+assert.match((await page.getByTitle("付箋 (S)").getAttribute("class")) || "", /active/);
 
 // 3. Sticky note: select tool, click canvas, type text
 await page.getByTitle("付箋 (S)").click();
@@ -41,6 +57,29 @@ await page.waitForTimeout(300);
 await page.keyboard.type("アイデアを書く");
 await canvas.click({ position: { x: 900, y: 600 } }); // blur commits
 await page.waitForTimeout(300);
+
+// Desktop double-click still enters editing, and a focused drawing area
+// offers the board contents to assistive technology before the toolbar.
+await canvas.dblclick({ position: { x: 420, y: 320 } });
+const stickyEditor = page.locator(".edit-textarea");
+await stickyEditor.waitFor();
+assert.equal(await stickyEditor.inputValue(), "アイデアを書く");
+await page.keyboard.press("Escape");
+await stickyEditor.waitFor({ state: "detached" });
+await focusCanvas.focus();
+await page.keyboard.press("Enter");
+await page.keyboard.press("Tab");
+assert.ok(
+  await page
+    .getByRole("document", { name: "ボード上の内容" })
+    .evaluate((element) => document.activeElement === element),
+);
+await page.keyboard.press("Tab");
+assert.ok(
+  await page
+    .getByTitle("ボード一覧へ戻る")
+    .evaluate((element) => document.activeElement === element),
+);
 
 // 4. Shape: drag to draw an ellipse
 await page.getByTitle("図形 (R)").click();
@@ -165,6 +204,47 @@ await page.getByTitle("ボード一覧へ戻る").click();
 await page.locator(".board-card-name").filter({ hasText: "企画ブレスト" }).waitFor();
 await page.screenshot({ path: shots + "/08-dashboard-with-board.png" });
 
+// The native card opener supports both keyboard activation keys and pointer
+// navigation. Rename/delete are sibling actions and must never open the board.
+const card = page.locator(".board-card").filter({ hasText: renamed.name });
+const renameAction = card.getByRole("button", { name: `名前を変更: ${renamed.name}` });
+const renameDialog = page.waitForEvent("dialog");
+const renamePress = renameAction.press("Enter");
+const prompt = await renameDialog;
+assert.equal(prompt.type(), "prompt");
+await prompt.accept("企画ブレスト（確認）");
+await renamePress;
+await page.getByRole("button", { name: "ボードを開く: 企画ブレスト（確認）" }).waitFor();
+assert.equal(new URL(page.url()).hash, "");
+assert.equal((await readBoard(first)).name, "企画ブレスト（確認）");
+
+const restoreDialog = page.waitForEvent("dialog");
+const restoreClick = page.getByRole("button", { name: "名前を変更: 企画ブレスト（確認）" }).click();
+await (await restoreDialog).accept(renamed.name);
+await restoreClick;
+const opener = page.getByRole("button", { name: `ボードを開く: ${renamed.name}` });
+await opener.waitFor();
+for (const key of ["Enter", "Space"]) {
+  await opener.press(key);
+  await canvas.waitFor();
+  assert.equal(boardId(), first);
+  await page.getByTitle("ボード一覧へ戻る").click();
+  await opener.waitFor();
+}
+await card.locator(".board-card-preview").click();
+await canvas.waitFor();
+assert.equal(boardId(), first);
+await page.getByTitle("ボード一覧へ戻る").click();
+await opener.waitFor();
+const deleteDialog = page.waitForEvent("dialog");
+const deletePress = card.getByRole("button", { name: `削除: ${renamed.name}` }).press("Space");
+const confirmation = await deleteDialog;
+assert.equal(confirmation.type(), "confirm");
+await confirmation.dismiss();
+await deletePress;
+assert.equal(new URL(page.url()).hash, "");
+assert.equal((await readBoard(first)).name, renamed.name);
+
 // Switch directly between boards before the debounce expires.
 await page.getByRole("button", { name: "新しいボード" }).click();
 await canvas.waitFor();
@@ -207,6 +287,26 @@ await page.locator(".boards-grid").waitFor();
 assert.equal(await readBoard("missing"), null);
 assert.equal(await page.locator(".board-card").count(), 2);
 
+// Accepting delete on a temporary board stays on the dashboard and removes
+// only that board. The two existing boards remain intact.
+await page.getByRole("button", { name: "新しいボード" }).click();
+await canvas.waitFor();
+const transient = boardId();
+await page.getByTitle("ボード一覧へ戻る").click();
+await page.getByRole("button", { name: "ボードを開く: 無題のボード" }).waitFor();
+const acceptDeleteDialog = page.waitForEvent("dialog");
+const acceptDeleteClick = page.getByRole("button", { name: "削除: 無題のボード" }).click();
+await (await acceptDeleteDialog).accept();
+await acceptDeleteClick;
+await page
+  .getByRole("button", { name: "ボードを開く: 無題のボード" })
+  .waitFor({ state: "detached" });
+assert.equal(new URL(page.url()).hash, "");
+assert.equal(await readBoard(transient), null);
+assert.ok(await readBoard(first));
+assert.ok(await readBoard(second));
+assert.equal(await page.locator(".board-card").count(), 2);
+
 // 14. Mobile viewport test (touch)
 const mobile = await browser.newPage({
   viewport: { width: 390, height: 844 },
@@ -231,8 +331,17 @@ await mobile.getByTitle("選択 (V)").tap();
 await mobile.waitForTimeout(400);
 await mobile.screenshot({ path: shots + "/09-mobile-board.png" });
 
-// touch pan with one finger (select tool on empty canvas)
+// The shared pointer path must still recognize an actual mobile double tap.
 const mc = mobile.locator("svg.board-canvas");
+await mc.tap({ position: { x: 195, y: 350 } });
+await mc.tap({ position: { x: 195, y: 350 } });
+const mobileEditor = mobile.locator(".edit-textarea");
+await mobileEditor.waitFor();
+assert.equal(await mobileEditor.inputValue(), "モバイル");
+await mobile.keyboard.press("Escape");
+await mobileEditor.waitFor({ state: "detached" });
+
+// touch pan with one finger (select tool on empty canvas)
 await mc.dispatchEvent("pointerdown", {
   pointerId: 11,
   pointerType: "touch",
@@ -258,6 +367,7 @@ await mc.dispatchEvent("pointerup", {
 await mobile.waitForTimeout(300);
 
 // pinch zoom via two pointers
+const beforePinch = await mobile.locator(".zoom-value").innerText();
 await mc.dispatchEvent("pointerdown", {
   pointerId: 21,
   pointerType: "touch",
@@ -292,6 +402,7 @@ await mc.dispatchEvent("pointerup", { pointerId: 22, pointerType: "touch" });
 await mobile.waitForTimeout(300);
 const zoomText = await mobile.locator(".zoom-value").innerText();
 console.log("zoom after pinch:", zoomText);
+assert.ok(Number.parseFloat(zoomText) > Number.parseFloat(beforePinch), "pinch must increase zoom");
 await mobile.screenshot({ path: shots + "/10-mobile-after-pinch.png" });
 
 await browser.close();
